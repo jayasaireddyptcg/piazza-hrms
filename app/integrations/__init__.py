@@ -1,0 +1,1 @@
+"""AssetCore HRMS — Integration connectors."""

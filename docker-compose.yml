@@ -1,0 +1,57 @@
+version: "3.9"
+
+services:
+  # ── PostgreSQL ─────────────────────────────────────────
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: assetcore
+      POSTGRES_PASSWORD: assetcore
+      POSTGRES_DB: assetcore
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U assetcore"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  # ── AssetCore API ──────────────────────────────────────
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql+asyncpg://assetcore:assetcore@postgres:5432/assetcore
+      JWT_SECRET_KEY: dev-secret-key-change-in-production
+      WEBHOOK_SECRET_KEY: dev-webhook-secret-change-in-production
+      DEBUG: "true"
+      ENVIRONMENT: development
+      CORS_ORIGINS: '["http://localhost:3000","http://localhost:5173"]'
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: >
+      sh -c "
+        python -m app.seed &&
+        uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+      "
+    volumes:
+      - ./app:/app/app  # hot reload in dev
+
+  # ── Frontend ───────────────────────────────────────────
+  frontend:
+    build:
+      context: ../assetcore-frontend
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+    profiles:
+      - full  # Only start with: docker compose --profile full up
+
+volumes:
+  pgdata:

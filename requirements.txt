@@ -1,0 +1,31 @@
+# AssetCore HRMS - Enterprise Backend
+
+# Core
+fastapi
+uvicorn[standard]
+pydantic[email]
+pydantic-settings
+
+# Database
+sqlalchemy[asyncio]
+asyncpg
+alembic
+
+# Auth
+python-jose[cryptography]
+passlib[bcrypt]==1.7.4
+bcrypt==4.0.1
+python-multipart
+
+# HTTP / Integrations
+httpx
+
+# Observability
+structlog
+
+# Security
+cryptography
+
+# Utilities
+python-dateutil
+orjson

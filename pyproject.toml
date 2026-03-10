@@ -1,0 +1,18 @@
+[project]
+name = "assetcore-hrms"
+version = "2.0.0"
+description = "Enterprise Human Resource Management System"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+plugins = ["pydantic.mypy"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 120
